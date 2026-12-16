@@ -137,7 +137,7 @@ python openaudible_to_ab.py \
 
 ## Arguments
 
-* **--abs-api-token:** Your AudioBookShelf API token.
+* **--abs-api-token:** Your AudioBookShelf API token. Falls back to the environment variable `ABS_API_TOKEN` when omitted — recommended way to keep the token out of shell history, scripts and process listings.
 * **--books-json-path:** Path to the JSON file exported from OpenAudible or Libation containing book information. (Optional for Libation - will be auto-generated if not provided or if file doesn't exist)
 * **--purchased-how-long-ago:** Number of days to look back for recently purchased books (defaults to 7).
 * **--destination-book-directory:** The destination directory where you want to organize your audiobooks.
@@ -152,6 +152,34 @@ python openaudible_to_ab.py \
 * **--source-audio-book-directory:** The directory where your download program saves audiobook files.
 * **--generate-yaml:** This option writes your current flag choices to a YAML file _without_ running the program.
 * **--yaml:** Path to YAML configuration file.
+
+## Token Handling (env fallback / Proton Pass)
+
+The token can be supplied in three ways — in increasing order of secrecy:
+
+1. `--abs-api-token "…"` on the command line (token ends up in shell history
+   and the process list — avoid).
+2. Environment variable `ABS_API_TOKEN` (e.g. exported in your shell profile).
+3. Injected by a secret manager at call time. With
+   [proton-pass-cli](https://github.com)/`pass-cli`, put a `pass://` reference
+   into an env file and let `pass-cli run` inject it as `ABS_API_TOKEN`
+   (output masking enabled):
+
+   ```bash
+   # ~/.config/abs-sync.env (chmod 600):
+   ABS_API_TOKEN=pass://<SHARE_ID>/<ITEM_ID>/password
+
+   # invocation:
+   pass-cli run --env-file "$HOME/.config/abs-sync.env" -- \
+     python3 openaudible_to_ab.py --server-url "https://…" \
+       --library-id "…" --source-audio-book-directory … \
+       --destination-book-directory …
+   ```
+
+The bundled `justfile` uses this mechanism: `just sync <age>` syncs books
+purchased within the last `<age>` days (default 7) from
+`~/LibationBooks` to the configured AudioBookShelf destination directory and
+triggers the library scan.
 
 ## Workflow
 

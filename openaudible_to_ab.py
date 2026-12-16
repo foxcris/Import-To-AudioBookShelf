@@ -214,6 +214,13 @@ def move_audio_book_files(
                     shutil.copy2(downloaded_audio_file_path, audio_book_destination_dir)
                     action = "copied"
                 else:
+                    # CHANGED: shutil.move refuses to overwrite an existing
+                    # destination file (raises "Destination path already
+                    # exists") — the size-check above marks this case as
+                    # "will be replaced", so remove the outdated target first
+                    # to make the replace branch actually replace.
+                    if os.path.exists(target_audio_file_path):
+                        os.remove(target_audio_file_path)
                     shutil.move(downloaded_audio_file_path, audio_book_destination_dir)
                     action = "moved"
             if libation_folder_cleanup and not copy_instead_of_move:
