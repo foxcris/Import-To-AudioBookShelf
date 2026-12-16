@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import sys
 import typing as t
 from pathlib import Path
@@ -22,8 +23,10 @@ def _get_parser() -> argparse.ArgumentParser:
         "--abs-api-token",
         dest="abs_api_token",
         type=str,
-        default="",
-        help="The API token for authentication",
+        # CHANGED: env fallback (ABS_API_TOKEN) — token wird via `pass-cli run`
+        # aus Proton Pass injiziert, statt Klartext in Start-Scripten
+        default=os.environ.get("ABS_API_TOKEN", ""),
+        help="The API token for authentication (falls back to env ABS_API_TOKEN)",
     )
 
     parser.add_argument(
